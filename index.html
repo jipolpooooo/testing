@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <span class="brand-mark">IM</span>
+          <div>
+            <strong>Inventra</strong>
+            <span>Inventory</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <a class="nav-item active" href="#" data-screen="dashboard"><span class="icon-grid"></span> Dashboard</a>
+          <a class="nav-item" href="#" data-screen="products"><span class="icon-box"></span> Products</a>
+          <a class="nav-item" href="#"><span class="icon-ship"></span> Orders</a>
+          <a class="nav-item" href="#"><span class="icon-users"></span> Suppliers</a>
+          <a class="nav-item" href="#"><span class="icon-chart"></span> Reports</a>
+        </nav>
+
+        <div class="warehouse-switch">
+          <span>Warehouse</span>
+          <strong>Main Branch</strong>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Inventory Management System</p>
+            <h1 id="screenTitle">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="search">
+              <span class="icon-search"></span>
+              <input id="globalSearch" type="search" placeholder="Search item, SKU, supplier" />
+            </label>
+            <button class="icon-button" title="Notifications" aria-label="Notifications">
+              <span class="icon-bell"></span>
+              <span class="alert-dot"></span>
+            </button>
+            <button class="primary-button" id="openAddItem">
+              <span class="icon-plus"></span>
+              Add product
+            </button>
+          </div>
+        </header>
+
+        <div class="screen-view active" id="dashboardScreen">
+        <section class="summary-grid" aria-label="Inventory summary">
+          <article class="metric-card">
+            <span class="metric-icon stock"></span>
+            <div>
+              <p>Total items</p>
+              <strong id="totalItems">0</strong>
+              <span>Across all categories</span>
+            </div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon value"></span>
+            <div>
+              <p>Stock value</p>
+              <strong id="stockValue">P0</strong>
+              <span>Based on unit cost</span>
+            </div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon low"></span>
+            <div>
+              <p>Low stock</p>
+              <strong id="lowStock">0</strong>
+              <span>Needs restock soon</span>
+            </div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon orders"></span>
+            <div>
+              <p>Pending orders</p>
+              <strong>18</strong>
+              <span>Purchase requests</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <div class="inventory-panel">
+            <div class="section-header">
+              <div>
+                <h2>Inventory</h2>
+                <p>Live stock position by item</p>
+              </div>
+              <div class="filter-group" role="tablist" aria-label="Category filters">
+                <button class="filter-button active" data-category="All" type="button">All</button>
+                <button class="filter-button" data-category="Sealant" type="button">Sealant</button>
+                <button class="filter-button" data-category="Tube" type="button">Tube</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Reorder</th>
+                    <th>Supplier</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="insights-panel" aria-label="Inventory insights">
+            <div class="section-header compact">
+              <div>
+                <h2>Stock Flow</h2>
+                <p>Last 7 days</p>
+              </div>
+              <button class="ghost-button" type="button">Export</button>
+            </div>
+            <div class="chart" id="stockChart" aria-label="Stock flow chart"></div>
+
+            <div class="section-header compact">
+              <div>
+                <h2>Restock Queue</h2>
+                <p>Priority items</p>
+              </div>
+            </div>
+            <div class="restock-list" id="restockList"></div>
+          </aside>
+        </section>
+
+        <section class="operations-band">
+          <div class="section-header">
+            <div>
+              <h2>Warehouse Operations</h2>
+              <p>Today&apos;s activity snapshot</p>
+            </div>
+          </div>
+          <div class="operations-grid">
+            <article class="operation-card">
+              <span>Receiving</span>
+              <strong>42</strong>
+              <p>Items expected today</p>
+            </article>
+            <article class="operation-card">
+              <span>Picking</span>
+              <strong>127</strong>
+              <p>Order lines in progress</p>
+            </article>
+            <article class="operation-card">
+              <span>Returns</span>
+              <strong>9</strong>
+              <p>Items awaiting inspection</p>
+            </article>
+            <article class="operation-card">
+              <span>Accuracy</span>
+              <strong>98.4%</strong>
+              <p>Cycle count match rate</p>
+            </article>
+          </div>
+        </section>
+        </div>
+
+        <div class="screen-view" id="productsScreen">
+          <section class="products-layout">
+            <div class="inventory-panel">
+              <div class="section-header">
+                <div>
+                  <h2>Product Inventories</h2>
+                  <p>Main inventory plus supplier inventory lists</p>
+                </div>
+                <div class="section-actions">
+                  <button class="primary-button" id="openAddInventory" type="button">
+                    <span class="icon-plus"></span>
+                    Add inventory
+                  </button>
+                  <button class="ghost-button" id="editInventory" type="button">
+                    Edit inventory
+                  </button>
+                  <button class="ghost-button danger-button" id="deleteInventory" type="button">
+                    Delete inventory
+                  </button>
+                  <button class="ghost-button" id="openTransfer" type="button">
+                    Transfer from Main
+                  </button>
+                </div>
+              </div>
+
+              <div class="inventory-cards" id="inventoryCards"></div>
+
+              <div class="section-header product-table-header">
+                <div>
+                  <h2 id="activeInventoryName">Main Inventory</h2>
+                  <p id="activeInventoryMeta">All active products</p>
+                </div>
+                <div class="filter-group" role="tablist" aria-label="Product category filters">
+                  <button class="filter-button product-filter active" data-category="All" type="button">All</button>
+                  <button class="filter-button product-filter" data-category="Sealant" type="button">Sealant</button>
+                  <button class="filter-button product-filter" data-category="Tube" type="button">Tube</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>SKU</th>
+                      <th>Category</th>
+                      <th>Qty</th>
+                      <th>Cost</th>
+                      <th>Selling</th>
+                      <th>Supplier</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productRows"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <aside class="history-panel">
+              <div class="section-header compact">
+                <div>
+                  <h2>History</h2>
+                  <p>Main inventory transfer records</p>
+                </div>
+              </div>
+              <div class="history-summary">
+                <span>Expected income</span>
+                <strong id="expectedIncome">P0</strong>
+              </div>
+              <div class="history-list" id="historyList"></div>
+            </aside>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="item-modal" id="itemModal">
+      <form method="dialog">
+        <div class="modal-header">
+          <h2>Add inventory item</h2>
+          <button class="icon-button" value="cancel" aria-label="Close">
+            <span class="icon-close"></span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Item name
+            <input id="itemName" required placeholder="Sealant" />
+          </label>
+          <label>
+            SKU
+            <input id="itemSku" required placeholder="SEA-001" />
+          </label>
+          <label>
+            Category
+            <select id="itemCategory">
+              <option>Sealant</option>
+              <option>Tube</option>
+            </select>
+          </label>
+          <label>
+            Supplier
+            <input id="itemSupplier" required placeholder="Main Stock" />
+          </label>
+          <label>
+            Stock
+            <input id="itemStock" min="0" required type="number" value="24" />
+          </label>
+          <label>
+            Reorder point
+            <input id="itemReorder" min="1" required type="number" value="10" />
+          </label>
+          <label>
+            Unit cost
+            <input id="itemCost" min="0" required type="number" value="150" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-button" value="cancel">Cancel</button>
+          <button class="primary-button" id="saveItem" value="default">Save item</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="item-modal" id="inventoryModal">
+      <form method="dialog">
+        <div class="modal-header">
+          <h2>Add inventory</h2>
+          <button class="icon-button" value="cancel" aria-label="Close">
+            <span class="icon-close"></span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Inventory name
+            <input id="inventoryName" required placeholder="Supplier Inventory 2" />
+          </label>
+          <label>
+            Type
+            <select id="inventoryType">
+              <option>Supplier</option>
+              <option>Warehouse</option>
+              <option>Branch</option>
+              <option>Shop</option>
+            </select>
+          </label>
+          <label>
+            Location
+            <input id="inventoryLocation" required placeholder="Quezon City" />
+          </label>
+          <label>
+            Owner or supplier
+            <input id="inventoryOwner" required placeholder="JP Supply Co." />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-button" value="cancel">Cancel</button>
+          <button class="primary-button" id="saveInventory" value="default">Save inventory</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="item-modal" id="transferModal">
+      <form method="dialog">
+        <div class="modal-header">
+          <h2>Transfer from Main</h2>
+          <button class="icon-button" value="cancel" aria-label="Close">
+            <span class="icon-close"></span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Product
+            <select id="transferProduct" required></select>
+          </label>
+          <label>
+            Destination inventory or shop
+            <select id="transferDestination" required></select>
+          </label>
+          <label>
+            Quantity
+            <input id="transferQty" min="1" required type="number" value="1" />
+          </label>
+          <label>
+            Selling price per item
+            <input id="transferPrice" min="0" required type="number" value="0" />
+          </label>
+        </div>
+        <div class="transfer-preview" id="transferPreview">
+          Expected income: P0
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-button" value="cancel">Cancel</button>
+          <button class="primary-button" id="saveTransfer" value="default">Transfer item</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
